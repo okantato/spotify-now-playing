@@ -31,10 +31,16 @@ const server = http.createServer(async (req, res) => {
 
   const error = url.searchParams.get("error");
   const code = url.searchParams.get("code");
-  if (error || !code) {
-    res.writeHead(400).end(`Erro na autorização: ${error ?? "código ausente"}`);
-    console.error("Erro na autorização:", error ?? "código ausente");
+  if (error) {
+    res.writeHead(400).end(`Erro na autorização: ${error}`);
+    console.error("Erro na autorização:", error);
     server.close();
+    return;
+  }
+  if (!code) {
+    // Requisição sem código (ex.: pré-carregamento do navegador): ignora e continua esperando.
+    console.log(`Requisição sem código ignorada: ${req.url}`);
+    res.writeHead(400).end("Aguardando a autorização do Spotify...");
     return;
   }
 
